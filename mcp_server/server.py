@@ -520,20 +520,21 @@ async def get_news_by_date(
     include_url: bool = False
 ) -> str:
     """
-    获取指定日期的新闻数据，用于历史数据分析和对比
+    查询单日或日期范围内的热榜新闻，支持今天及过去 365 天。
 
     Args:
         date_range: 日期范围，支持多种格式:
-            - 范围对象: {"start": "2025-01-01", "end": "2025-01-07"}
+            - 范围对象: {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}，包含首尾两天
             - 自然语言: "今天", "昨天", "本周", "最近7天"
-            - 单日字符串: "2025-01-15"
+            - 单日字符串: "YYYY-MM-DD"
             - 默认值: "今天"
         platforms: 平台ID列表，如 ['zhihu', 'weibo']，不指定则使用所有平台
-        limit: 返回条数限制，默认50，最大1000
+        limit: 整个区间的返回总数上限，默认50，最大1000。按排名升序，同排名日期早的优先
         include_url: 是否包含URL链接，默认False（节省token）
 
     Returns:
-        JSON格式的新闻列表，包含标题、平台、排名等信息
+        新闻列表包含日期、标题、平台和排名。多日查询的 summary.missing_dates 列出缺少数据的日期。
+        受限于返回总数，部分有数据的日期也可能没有新闻入选。整个区间均无数据时返回 DATA_NOT_FOUND。
     """
     tools = _get_tools()
     result = await asyncio.to_thread(
