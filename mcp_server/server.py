@@ -7,6 +7,7 @@ from typing import List, Optional, Dict, Union
 
 from dotenv import load_dotenv
 from fastmcp import FastMCP, __version__ as fastmcp_version
+from fastmcp.server.middleware import Middleware, MiddlewareContext
 
 from . import __version__ as mcp_version
 from .http_auth import http_auth_middleware
@@ -23,7 +24,37 @@ from .utils.date_parser import DateParser
 from .utils.errors import MCPError
 
 
+class N8nMetadataMiddleware(Middleware):
+    """仅忽略 n8n 注入且目标工具未声明的元数据，其他参数仍由 FastMCP 校验。"""
+
+    _metadata = frozenset({"sessionId", "action", "chatInput", "toolCallId"})
+
+    async def on_call_tool(self, context: MiddlewareContext, call_next):
+        arguments = context.message.arguments
+        if (
+            not isinstance(arguments, dict)
+            or self._metadata.isdisjoint(arguments)
+            or context.fastmcp_context is None
+        ):
+            return await call_next(context)
+
+        tool = await context.fastmcp_context.fastmcp.get_tool(context.message.name)
+        if tool is None or not isinstance(tool.parameters, dict):
+            return await call_next(context)
+
+        properties = tool.parameters.get("properties")
+        if isinstance(properties, dict):
+            ignored = self._metadata.intersection(arguments).difference(properties)
+            if ignored:
+                filtered = {k: v for k, v in arguments.items() if k not in ignored}
+                context = context.copy(
+                    message=context.message.model_copy(update={"arguments": filtered})
+                )
+        return await call_next(context)
+
+
 mcp = FastMCP('trendradar-news', version=mcp_version)
+mcp.add_middleware(N8nMetadataMiddleware())
 
 # 全局工具实例（在第一次请求时初始化）
 _tools_instances = {}
