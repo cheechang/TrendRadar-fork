@@ -868,6 +868,11 @@ Check the configuration status and sources of the nine channels below. Use `noti
 | `slack` | mrkdwn | `SLACK_WEBHOOK_URL` |
 | `generic_webhook` | Markdown / JSON | `GENERIC_WEBHOOK_URL` |
 
+Two email fields are optional under `notification.channels.email`. Nonempty environment variables take precedence over YAML.
+
+- `smtp_username` (`EMAIL_SMTP_USERNAME`) sets the SMTP login. It defaults to the sender address.
+- `reply_to` (`EMAIL_REPLY_TO`) directs replies to another mailbox. Leave it blank to omit the `Reply-To` header.
+
 <a id="get_channel_format_guide"></a>
 
 ### Q21.1 · What formatting does Telegram support? Prepare a draft first.

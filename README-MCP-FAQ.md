@@ -868,6 +868,11 @@
 | `slack` | mrkdwn | `SLACK_WEBHOOK_URL` |
 | `generic_webhook` | Markdown / JSON | `GENERIC_WEBHOOK_URL` |
 
+邮件渠道可在 `notification.channels.email` 下设置两个可选字段，非空环境变量优先于 YAML 配置。
+
+- `smtp_username`（`EMAIL_SMTP_USERNAME`）仅用于登录 SMTP，留空时使用发件人邮箱。
+- `reply_to`（`EMAIL_REPLY_TO`）指定接收回复的邮箱，留空时不添加 `Reply-To` 邮件头。
+
 <a id="get_channel_format_guide"></a>
 
 ### Q21.1 · Telegram 支持哪些排版？先按要求写一份草稿。
